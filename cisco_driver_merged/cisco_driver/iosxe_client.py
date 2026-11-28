@@ -1,14 +1,12 @@
+import base64
+import json
 import os
 import ssl
-import json
-import base64
-
-from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 
 class IOSXEClient:
-
     def __init__(self):
         self.host = os.environ["IOSXE_HOST"]
         self.username = os.environ["IOSXE_USER"]
@@ -20,38 +18,27 @@ class IOSXEClient:
         ).decode()
 
         url = f"https://{self.host}/restconf/data/{path}"
-
         request = Request(
             url,
             headers={
                 "Authorization": f"Basic {credentials}",
-                "Accept": "application/yang-data+json"
+                "Accept": "application/yang-data+json",
             },
-            method="GET"
+            method="GET",
         )
 
         try:
-            # TEMPORARY: Cisco educational sandbox diagnostic only.
-            # Disables certificate verification because the
-            # sandbox certificate is not validating correctly.
-            # Never use this setting in production.
-            context = ssl._create_unverified_context()
+            context = ssl.create_default_context()
 
-            with urlopen(
-                request,
-                timeout=15,
-                context=context
-            ) as response:
+            with urlopen(request, timeout=15, context=context) as response:
                 return json.loads(response.read().decode())
-
         except (HTTPError, URLError) as error:
             raise RuntimeError(
                 f"Cisco RESTCONF request failed: {error}"
             ) from error
 
     def get_hostname(self):
-        return self.get(
-            "Cisco-IOS-XE-native:native/hostname"
-        )
+        return self.get("Cisco-IOS-XE-native:native/hostname")
+
     def get_acl(self):
         return self.get("openconfig-acl:acl")
