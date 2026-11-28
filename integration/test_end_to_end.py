@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-sys.path.insert(0, str(ROOT / "my-project"))
+sys.path.insert(0, str(ROOT / "Person_B_Contribution"))
 sys.path.insert(0, str(ROOT / "enforcer_api"))
 sys.path.insert(0, str(ROOT / "cisco_driver" / "com732_build"))
 
@@ -40,7 +40,7 @@ class FakeCiscoClient:
 def test_end_to_end_offline(tmp_path):
 
     # STEP 1: Read and analyse Linux authentication logs.
-    log_path = ROOT / "my-project" / "sample_data" / "auth.log"
+    log_path = ROOT / "Person_B_Contribution" / "sample_data" / "auth.log"
     summaries_path = tmp_path / "alerts.jsonl"
 
     stats = run_preprocessor(
