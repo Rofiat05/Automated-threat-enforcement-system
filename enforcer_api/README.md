@@ -18,7 +18,7 @@ This folder is the "front door" of the enforcer. It receives an alert about repe
 6. For "block", the driver adds a rule with an expiry time on the (mock) Cisco device. In `merged` mode this is the merged driver (`merged_driver_adapter.py`); in `stub` mode it is E's first driver (`driver_adapter.py`).
 7. `audit_log.py` writes every outcome, one JSON line each.
  
-A rejected alert stops at the checks. Nothing after the checks runs for it.
+A rejected alert stops at step 4. Nothing after the checks runs for it.
  
 ## The alert
  
@@ -33,8 +33,6 @@ A rejected alert stops at the checks. Nothing after the checks runs for it.
 | alert | `true` or `false`; `false` is rejected |
  
 Any other field, or a missing field, is rejected.
- 
-The failed-login check does not trust the `criticality` or `threshold` written in the alert. It looks the machine up in `asset_inventory.csv` and uses the threshold in that machine's row (the last column). If a row has no usable number, it falls back to the agreed table: critical 3, high 5, medium 8, low 10. A machine that is not in the inventory is left to the policy, which ignores it.
  
 ## Signing
  
@@ -73,7 +71,6 @@ Settings are environment variables, so no secret is ever stored in a file.
 | MERGED_DB_PATH | file where the merged driver keeps its list of active blocks (merged mode only) |
 | ALERT_URL | address the sender posts to (default `https://localhost:8443/v1/alerts`) |
 | ALERT_CERT_FILE | a test certificate the sender should trust |
-| ALERT_INTERVAL | seconds between looks in watch mode (default 5) |
 | CISCO_MOCK_STATE | file where E's first mock device saves its rules (`stub` mode only) |
  
 ## Make a test certificate (once)
@@ -128,29 +125,28 @@ python alert_sender.py ..\Person_B_Contribution\output\auth_summaries.jsonl
  
 Look at the result in the audit log (`audit_merged.jsonl`) and in the router's block list (`merged_acl_state.json`). A blocked address shows there as a `deny` rule until its time runs out.
  
-Three things to know:
+Two things to know:
  
 - The policy only blocks an address that is not on C's allow list and not an address in C's asset inventory. The host in the alert must be in `asset_inventory.csv` (for example `server01`), or the alert is ignored with "server not in inventory".
 - The device name is `mock-router-1`. In merged mode the policy's control point must match it exactly.
-- An alert must report at least the machine's threshold from the inventory, or it is rejected before any block is added. For example `server01` (Critical) needs 3 failed logins and `pc02` (Low) needs 10.
  
 The practice secret above is for testing on one computer only. Use a long random secret for anything else.
- 
+
 ## Send alerts automatically (watch mode)
- 
+
 Instead of running the sender by hand, start it in watch mode. It looks at B's output file every 5 seconds and sends each new serious alert (`alert` is true), signed, over HTTPS.
- 
+
 Window 2, with the front door from the merged-mode steps already running in window 1:
- 
+
 ```
 cd enforcer_api
 $env:ALERT_SECRET = "practice-secret-123"
 $env:ALERT_CERT_FILE = "$HOME\enforcer_certs\cert.pem"
 python alert_sender.py --watch ..\Person_B_Contribution\output\auth_summaries.jsonl
 ```
- 
+
 Things to know:
- 
+
 - Each alert is sent once. The sender remembers what it has sent in a small notes file next to the alerts file (the same name with `.sent` on the end). Do not commit that file. Restarting the sender does not send old alerts again.
 - If the connection fails, the alert is tried again on the next round. Any answer from the API (accepted or rejected) counts as sent and is never repeated.
 - The alerts file does not have to exist yet. The sender waits for it.
@@ -160,4 +156,92 @@ Things to know:
  
 ## Try it: stub mode (three terminals)
  
-Stub mode uses E's first driver
+Stub mode uses E's first driver and a separate mock device. Expired blocks are not removed automatically in this mode.
+ 
+Terminal 1, E's mock Cisco device (from the repository folder):
+ 
+```
+cd cisco_driver\com732_build
+$env:CISCO_MOCK_STATE = "$HOME\enforcer_certs\mock_device_state.json"
+python mock_device.py
+```
+ 
+Terminal 2, the service, with the hand-off switched on:
+ 
+```
+cd enforcer_api
+$env:ALERT_SECRET = "practice-secret-123"
+$env:AUDIT_LOG_PATH = "$HOME\enforcer_certs\audit.jsonl"
+$env:ENFORCE_MODE = "stub"
+python -m uvicorn api:create_app_from_env --factory --port 8443 --ssl-keyfile "$HOME\enforcer_certs\key.pem" --ssl-certfile "$HOME\enforcer_certs\cert.pem"
+```
+ 
+Terminal 3, the sender:
+ 
+```
+cd enforcer_api
+$env:ALERT_SECRET = "practice-secret-123"
+$env:ALERT_CERT_FILE = "$HOME\enforcer_certs\cert.pem"
+python alert_sender.py sample_alerts.jsonl
+python demo_send.py
+```
+ 
+To remove expired blocks in stub mode, run `python driver_demo.py --cleanup-only` in `cisco_driver\com732_build`.
+ 
+## Replies
+ 
+| Code | Meaning |
+|---|---|
+| 202 | accepted (with the hand-off on, the reply also shows `action`, `enforcement` and `detail`) |
+| 400 | bad form: not JSON, wrong or unsafe fields, the alert is below the threshold, or it reports fewer failed logins than the inventory requires |
+| 401 | bad signature, missing headers, or a timestamp that is too old |
+| 409 | replayed request, or the same attack already handled |
+| 413 | body larger than 10,000 bytes |
+ 
+`GET /health` answers `{"status": "ok"}`.
+ 
+## Audit log
+ 
+One JSON line per outcome: `time`, `alert_id`, `decision`, `reason`. The `decision` is one of `accepted`, `rejected`, `ignored`, `block applied`, `block already_applied`, `block failed`, `block not applied` or `decision failed`. The signature and the secret are never written to the log.
+ 
+## Files
+ 
+| File | Job |
+|---|---|
+| `alert_checks.py` | form check |
+| `seal_check.py` | signature check |
+| `freshness_check.py` | timestamp check (60 seconds) |
+| `replay_check.py` | nonce check (nonces kept 120 seconds) |
+| `duplicate_check.py`, `alert_id.py` | duplicate check (alert IDs kept 1 hour) |
+| `threshold_check.py` | failed-login check (the required number is the last column of `asset_inventory.csv`) |
+| `gatekeeper.py` | runs the six checks in order |
+| `front_door.py` | gatekeeper, then decision, then driver |
+| `policy_engine.py` | C's policy: `decide(alert)` answers block or ignore (reads `asset_inventory.csv` and `allow_list.txt`) |
+| `decision_stub.py` | old stand-in for the policy, kept only as a fallback |
+| `driver_adapter.py` | turns a block decision into a request for E's first driver (`stub` mode) |
+| `api.py` | the web endpoint |
+| `sign_helper.py`, `alert_sender.py` | signs and sends alerts |
+| `audit_log.py` | append-only audit log |
+| `demo_send.py`, `sample_alerts.jsonl` | demo and test data |
+| `test_*.py` | tests |
+ 
+## Security notes
+ 
+- **Command injection:** every value is checked before use (a real IP address, a safe host name, a fixed time format). Values are never put into commands. The driver checks the address and time limit again.
+- **Tampering and forgery:** a signature over the timestamp, nonce and body; compared in constant time.
+- **Replay and duplicates:** the timestamp window, one-time nonces and the alert ID. The driver is also idempotent: the same address twice is not added twice.
+- **Transport:** HTTPS only. The sender refuses `http://` addresses and addresses with a password in them, and it keeps certificate checking on.
+- **Secrets:** read from environment variables; the service will not start without one.
+- **Failing safely:** if the decision function crashes or gives a strange answer, nothing is blocked. A driver failure is logged and never crashes the service.
+- **Size limit:** bodies over 10,000 bytes are refused.
+ 
+## Known limits
+ 
+- C's `policy_engine.py` makes the decisions; `decision_stub.py` is only a fallback. Block times (5 to 60 minutes, by how important the server is) and the device name `mock-router-1` are agreed defaults.
+- Expired blocks are removed automatically in `merged` mode. In `stub` mode they are removed only when the cleanup is run by hand.
+- The nonce and duplicate memories live in the running program, so they are lost on restart. The driver still refuses to add the same block twice.
+- The alert times in B's format have no year.
+- The mock device is for testing on one computer only; the default demo token in E's `config.py` is for the mock only.
+- B's preprocessor has its own built-in list of machine importance and does not read C's inventory, so the two lists must be kept in step by hand.
+- There is no rate limiting, and the service runs as a single process.
+ 
