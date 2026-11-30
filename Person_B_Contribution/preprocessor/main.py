@@ -1,3 +1,5 @@
+import csv 
+
 from pathlib import Path
 
 from preprocessor.log_reader import read_log_files
@@ -64,10 +66,17 @@ def main():
     output_file = project_root / "output" / "auth_summaries.jsonl"
 
     # Temporary sample asset-criticality mapping.
-    asset_criticality = {
-        "server01": "critical"
-    }
+    inventory_path = project_root.parent / "enforcer_api" / "asset_inventory.csv"
+    asset_criticality = {}
 
+    with inventory_path.open(encoding="utf-8-sig", newline="") as inventory:
+        for row in csv.reader(inventory):
+            if not row or row[0].strip().lower() == "hostname":
+                continue
+
+            hostname = row[0].strip()
+            criticality = row[2].strip().lower()
+            asset_criticality[hostname] = criticality
     # Execute the preprocessing pipeline.
     results = run_preprocessor(
         log_file_paths=[input_log],
