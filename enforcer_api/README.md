@@ -55,7 +55,7 @@ cd enforcer_api
 python -m pytest
 ```
  
-You should see `176 passed`.
+You should see `182 passed`.
  
 ## Settings
  
@@ -130,6 +130,28 @@ Two things to know:
 - The device name is `mock-router-1`. In merged mode the policy's control point must match it exactly.
  
 The practice secret above is for testing on one computer only. Use a long random secret for anything else.
+
+## Send alerts automatically (watch mode)
+
+Instead of running the sender by hand, start it in watch mode. It looks at B's output file every 5 seconds and sends each new serious alert (`alert` is true), signed, over HTTPS.
+
+Window 2, with the front door from the merged-mode steps already running in window 1:
+
+```
+cd enforcer_api
+$env:ALERT_SECRET = "practice-secret-123"
+$env:ALERT_CERT_FILE = "$HOME\enforcer_certs\cert.pem"
+python alert_sender.py --watch ..\Person_B_Contribution\output\auth_summaries.jsonl
+```
+
+Things to know:
+
+- Each alert is sent once. The sender remembers what it has sent in a small notes file next to the alerts file (the same name with `.sent` on the end). Do not commit that file. Restarting the sender does not send old alerts again.
+- If the connection fails, the alert is tried again on the next round. Any answer from the API (accepted or rejected) counts as sent and is never repeated.
+- The alerts file does not have to exist yet. The sender waits for it.
+- `ALERT_INTERVAL` sets the seconds between looks (default 5).
+- Stop it with `Ctrl+C`.
+- With the front door in `merged` mode, the whole chain runs by itself: the alert is sent, checked, decided, the block is added, and the merged driver removes it when its time runs out.
  
 ## Try it: stub mode (three terminals)
  
