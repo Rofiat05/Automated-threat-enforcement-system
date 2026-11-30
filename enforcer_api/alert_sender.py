@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import ssl
@@ -114,14 +115,78 @@ def send_file(path, secret, url, cert_file=None, wait=WAIT_SECONDS,
     }
 
 
+def alert_key(alert):
+    """A short fingerprint of one alert, used to remember it was sent."""
+    text = json.dumps(alert, sort_keys=True)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def load_sent(state_path):
+    """Read the notes file: one fingerprint per line."""
+    try:
+        with open(state_path, "r", encoding="utf-8") as f:
+            return {line.strip() for line in f if line.strip()}
+    except FileNotFoundError:
+        return set()
+
+
+def remember_sent(state_path, key):
+    with open(state_path, "a", encoding="utf-8") as f:
+        f.write(key + "\n")
+
+
+def watch_file(path, secret, url, cert_file=None, wait=WAIT_SECONDS,
+               interval=5, client=None, max_rounds=None, sleep=time.sleep,
+               out=print):
+    """Look at the alerts file again and again and send each real alert once.
+    An alert counts as sent only when the API answered. If the connection
+    failed, it is tried again on the next round."""
+    state_path = path + ".sent"
+    sent = load_sent(state_path)
+    own_client = client is None
+    if own_client:
+        check_url(url)
+        client = httpx.Client(verify=make_ssl_context(cert_file), timeout=5.0)
+    rounds = 0
+    try:
+        while max_rounds is None or rounds < max_rounds:
+            rounds += 1
+            try:
+                alerts, _ = read_alerts(path)
+            except FileNotFoundError:
+                alerts = []
+            for alert in alerts:
+                if alert.get("alert") is not True:
+                    continue
+                key = alert_key(alert)
+                if key in sent:
+                    continue
+                result = send_alert(alert, secret, url, client, wait)
+                out(describe(alert, result))
+                if result["status_code"] is not None:
+                    sent.add(key)
+                    remember_sent(state_path, key)
+            if max_rounds is None or rounds < max_rounds:
+                sleep(interval)
+    except KeyboardInterrupt:
+        out("Stopped.")
+    finally:
+        if own_client:
+            client.close()
+    return sent
+
+
 def describe(alert, result):
     who = f"{alert.get('host')} {alert.get('source_ip')} {alert.get('window_start')}"
     return f"{who}: {result['status_code']} {result['decision']} ({result['reason']})"
 
 
 def main():
-    if len(sys.argv) != 2:
-        print("Usage: python alert_sender.py <path to the alerts file>")
+    args = sys.argv[1:]
+    watch = "--watch" in args
+    args = [a for a in args if a != "--watch"]
+    if len(args) != 1:
+        print("Usage: python alert_sender.py [--watch] <path to the alerts file>")
         sys.exit(1)
     secret = os.environ.get("ALERT_SECRET")
     if not secret:
@@ -130,8 +195,20 @@ def main():
     url = os.environ.get("ALERT_URL", DEFAULT_URL)
     cert_file = os.environ.get("ALERT_CERT_FILE")
 
+    if watch:
+        interval = float(os.environ.get("ALERT_INTERVAL", "5"))
+        print(f"Watching {args[0]} every {interval} seconds. "
+              "Press Ctrl+C to stop.")
+        try:
+            watch_file(args[0], secret.encode("utf-8"), url, cert_file,
+                       interval=interval)
+        except ValueError as error:
+            print("Not watching: " + str(error))
+            sys.exit(1)
+        return
+
     try:
-        report = send_file(sys.argv[1], secret.encode("utf-8"), url, cert_file)
+        report = send_file(args[0], secret.encode("utf-8"), url, cert_file)
     except ValueError as error:
         print("Not sent: " + str(error))
         sys.exit(1)
