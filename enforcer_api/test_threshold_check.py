@@ -103,3 +103,29 @@ def test_gatekeeper_accepts_enough_failures(tmp_path):
     (decision, _), _ = send_through_gatekeeper(
         make_alert("dataserver", failed=5), tmp_path)
     assert decision == "accepted"
+
+def test_threshold_is_read_from_the_inventory_column():
+    assets = [["dataserver", "192.168.1.60", "High", "Lab",
+               "COM732 Group", "Data server", "4"]]
+    assert threshold_check.required_failures_for("dataserver", assets) == 4
+
+
+def test_a_changed_inventory_number_changes_the_decision():
+    assets = [["dataserver", "192.168.1.60", "High", "Lab",
+               "COM732 Group", "Data server", "7"]]
+    enough, _ = threshold_check.failures_are_enough(
+        make_alert("dataserver", failed=5), assets)
+    assert enough is False
+
+
+def test_a_bad_inventory_number_falls_back_to_the_agreed_table():
+    for bad in ("", "abc", "0", "-2"):
+        assets = [["dataserver", "192.168.1.60", "High", "Lab",
+                   "COM732 Group", "Data server", bad]]
+        assert threshold_check.required_failures_for("dataserver", assets) == 5
+
+
+def test_real_inventory_numbers_match_the_agreed_table():
+    for row in threshold_check.load_assets():
+        agreed = threshold_check.BACKUP_REQUIRED_FAILURES[row[2].strip().lower()]
+        assert threshold_check.required_failures_for(row[0]) == agreed, row[0] 

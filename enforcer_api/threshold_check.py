@@ -1,20 +1,36 @@
 from policy_engine import load_assets
 
-# Agreed by the group: how many failed logins a machine of each importance
-# needs before an alert may lead to a block. Change the numbers here only.
-REQUIRED_FAILURES = {"critical": 3, "high": 5, "medium": 8, "low": 10}
+# Backup numbers, used only when an inventory row has no usable threshold.
+# Agreed by the group: critical 3, high 5, medium 8, low 10.
+BACKUP_REQUIRED_FAILURES = {"critical": 3, "high": 5, "medium": 8, "low": 10}
+
+# The threshold is the 7th column of asset_inventory.csv (counting from 0).
+THRESHOLD_COLUMN = 6
+
+
+def _threshold_of(row):
+    """The threshold written in the inventory row, or the backup number for
+    the machine's importance if the row has none or it is not a whole
+    number of 1 or more."""
+    if len(row) > THRESHOLD_COLUMN:
+        try:
+            value = int(row[THRESHOLD_COLUMN].strip())
+        except ValueError:
+            value = 0
+        if value >= 1:
+            return value
+    return BACKUP_REQUIRED_FAILURES.get(row[2].strip().lower())
 
 
 def required_failures_for(host, assets=None):
     """Look the machine up in the shared inventory and return how many failed
-    logins it needs. Returns None if the machine is not in the inventory or
-    its importance has no agreed number."""
+    logins it needs. Returns None if the machine is not in the inventory."""
     if assets is None:
         assets = load_assets()
     name = str(host).strip().lower()
     for row in assets:
         if row[0].strip().lower() == name:
-            return REQUIRED_FAILURES.get(row[2].strip().lower())
+            return _threshold_of(row)
     return None
 
 
