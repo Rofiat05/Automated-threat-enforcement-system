@@ -22,7 +22,7 @@ def load_assets(path=None):
     with open(path, "r", encoding="utf-8") as file:
         for line in file:
             row = line.strip().split(",")
-            if len(row) <= 3:
+            if len(row) >= 3:
                 assets.append(row)
     return assets
 
