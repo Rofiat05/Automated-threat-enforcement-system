@@ -164,7 +164,7 @@ def test_b_alert_for_server01_is_blocked_with_the_real_files():
 
 
 def test_every_host_in_the_real_inventory_can_be_blocked_from_outside():
-    for name, _ip, importance in load_assets():
+    for name, _ip, importance, *_rest in load_assets():
         answer = decide(alert(host=name, source_ip=OUTSIDER))
         assert answer["action"] == "block", name
         assert answer["ttl_seconds"] == TTL_SECONDS[importance.strip().lower()], name

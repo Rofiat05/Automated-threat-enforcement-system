@@ -1,7 +1,7 @@
-webserver,192.168.1.50,Medium
-dataserver,192.168.1.60,High
-pc01,192.168.1.70,Medium
-mailserver,192.168.1.80,High
-fileserver,192.168.1.90,High
-pc02,192.168.1.100,Low
-server01,192.168.1.110,Critical
+webserver,192.168.1.50,Medium,Lab,COM732 Group,Web server,8
+dataserver,192.168.1.60,High,Lab,COM732 Group,Data server,5
+pc01,192.168.1.70,Medium,Lab,COM732 Group,User workstation,8
+mailserver,192.168.1.80,High,Lab,COM732 Group,Email server,5
+fileserver,192.168.1.90,High,Lab,COM732 Group,File storage and sharing,5
+pc02,192.168.1.100,Low,Lab,COM732 Group,User workstation,10
+server01,192.168.1.110,Critical,Lab,COM732 Group,SSH login test server,3
