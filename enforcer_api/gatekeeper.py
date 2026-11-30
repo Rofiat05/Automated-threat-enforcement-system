@@ -7,6 +7,7 @@ from duplicate_check import AlertIdStore
 from freshness_check import timestamp_is_fresh
 from replay_check import NonceStore
 from seal_check import signature_is_valid
+from threshold_check import failures_are_enough
 
 
 def _reject(audit_path, now, alert_id, reason):
@@ -38,6 +39,11 @@ def handle_alert(body, timestamp, nonce, signature, secret,
     # check 3: freshness
     if not timestamp_is_fresh(timestamp, now):
         return _reject(audit_path, now, None, "timestamp is too old or not valid")
+
+        # check 3b: enough failed logins for this machine (from the inventory)
+    enough, count_reason = failures_are_enough(alert)
+    if not enough:
+        return _reject(audit_path, now, None, count_reason)
 
     # check 4: replay
     if nonce_store.is_replay(nonce, now):
