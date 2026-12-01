@@ -32,7 +32,7 @@ jobs:
           (cd cisco_driver/com732_build && python -m coverage run --append -m pytest tests/test_driver.py -q)
 
       - name: Report coverage
-        run: python -m coverage report --omit="*/test_*.py"
+        run: python -m coverage report --omit="*/test_*.py" --fail-under=65
 
   security:
     runs-on: ubuntu-latest
