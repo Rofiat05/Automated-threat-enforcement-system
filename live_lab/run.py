@@ -110,7 +110,7 @@ def demonstrate(client, driver, store, ip, state):
     log.write_text((f"{stamp:%b %d %H}:00:01 server01 sshd[1]: Failed password for demo "
                     f"from {ip} port 12345 ssh2\n") * 3, encoding="utf-8")
     output = state / "summary.jsonl"
-    assets = {host: importance.lower() for host, _, importance in load_assets()}
+    assets = {row[0].strip(): row[2].strip().lower() for row in load_assets()}
     run_preprocessor([log], output, asset_criticality=assets, log_year=stamp.year)
     alert = json.loads(output.read_text(encoding="utf-8"))
     if not alert.get("alert"):
