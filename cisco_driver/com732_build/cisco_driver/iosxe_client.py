@@ -31,11 +31,7 @@ class IOSXEClient:
         )
 
         try:
-            # TEMPORARY: Cisco educational sandbox diagnostic only.
-            # Disables certificate verification because the
-            # sandbox certificate is not validating correctly.
-            # Never use this setting in production.
-            context = ssl._create_unverified_context()
+            context = ssl.create_default_context()
 
             with urlopen(
                 request,
