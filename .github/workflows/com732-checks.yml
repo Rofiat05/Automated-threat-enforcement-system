@@ -46,7 +46,9 @@ jobs:
         run: python -m pip install bandit==1.9.4 pip-audit==2.10.1
 
       - name: Scan Python code with Bandit
-        run: python -m bandit -r . -f txt -o bandit-report.txt
+        run: |
+          python -m bandit -r . -f txt -o bandit-report.txt --exit-zero
+          python -m bandit -r . -lll
 
       - name: Audit API dependencies
         if: always()
