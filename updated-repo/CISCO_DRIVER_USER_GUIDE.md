@@ -947,3 +947,4 @@ python demo/enhancements_demo.py                                # 10-step demons
 **Kept and updated:** address policy, block results, repeated requests, `list` / `show-acl` / `history`, lifecycle, expiry process, timing, manual rollback, database protection and restore, error tables, quick reference.
 
 **Added:** protected list, `block-many`, `status`, cross-process lock, lifetime cap, repeat offenders, `extend`, stuck-expiry warnings, write-ahead journal and automatic undo, `recover`, `reconcile`, `rollback-alert`, `rollback-all`, `backup`, database upgrade, rollback chooser (§8.4), 10-step demonstration, tests and evidence for these features.
+
