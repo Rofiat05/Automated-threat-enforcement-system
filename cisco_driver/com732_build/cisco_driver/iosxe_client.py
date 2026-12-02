@@ -51,3 +51,4 @@ class IOSXEClient:
         )
     def get_acl(self):
         return self.get("openconfig-acl:acl")
+
