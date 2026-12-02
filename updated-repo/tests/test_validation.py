@@ -33,7 +33,7 @@ def test_valid_ips(value, expected):
     "999.1.1.1",
     "",
     "1.2.3.4; reload",     # command injection attempt
-    "0.0.0.0",             # unspecified
+    "0.0.0.0",  # nosec B104 - Test input that must be rejected.
     "127.0.0.1",           # loopback
     "127.255.0.9",
     "224.0.0.5",           # multicast
