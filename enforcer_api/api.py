@@ -90,7 +90,7 @@ def create_app_from_env():
     elif mode == "merged":
         import sys
 
-        merged_folder = str(Path(__file__).resolve().parents[1] / "cisco_driver_merged")
+        merged_folder = str(Path(__file__).resolve().parents[1] / "person_A_and_E_cisco_driver_merged")
         if merged_folder not in sys.path:
             sys.path.insert(0, merged_folder)
 

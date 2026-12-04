@@ -199,7 +199,7 @@ Stub mode uses E's first driver and a separate mock device. Expired blocks are n
 Terminal 1, E's mock Cisco device (from the repository folder):
 
 ```
-cd cisco_driver\com732_build
+cd person_A_and_E_cisco_driver_merged
 $env:CISCO_MOCK_STATE = "$HOME\enforcer_certs\mock_device_state.json"
 python mock_device.py
 ```
@@ -224,7 +224,7 @@ python alert_sender.py sample_alerts.jsonl
 python demo_send.py
 ```
 
-To remove expired blocks in stub mode, run `python driver_demo.py --cleanup-only` in `cisco_driver\com732_build`.
+To remove expired blocks in stub mode, run `python driver_demo.py --cleanup-only` in `person_A_and_E_cisco_driver_merged`.
 
 ## Replies
 
@@ -285,13 +285,13 @@ other programs use the file, so you can see what breaks if it changes. Test file
 | audit_log.py | D | Writes the audit log | Working | api.py, front_door.py, gatekeeper.py | Log can be edited by someone with access |
 | sign_helper.py | D | Signs alerts for the sender | Working | alert_sender.py, demo_send.py, load_burst.py | None known |
 | alert_sender.py | D | Sends B's alerts to the API (incl. --watch) | Working | load_burst.py | 73% covered: the rest is start-up code run by hand |
-| driver_adapter.py | D | Turns a decision into a request for E's driver (stub mode) | Working | api.py | Needs E's cisco_driver folder next to this folder |
+| driver_adapter.py | D | Turns a decision into a request for E's driver (stub mode) | Working | api.py | Needs the person_A_and_E_cisco_driver_merged folder next to this folder |
 | decision_stub.py | D | Stand-in for the Policy maker | Superseded by C's policy_engine.py; kept as a fallback and for its tests | Tests only | Not used by the running service |
 | demo_send.py | D | Demo script: the good alert and each refused case | Working, run by hand | Nothing | None known |
 | load_burst.py | D | Load test (250 requests) | Working, run by hand | Nothing | Run with ENFORCE_MODE=off, or each alert waits for the device |
 | test_*.py (19 files) | D | The automatic tests | Working | pytest | None known |
 
-Not working or for development: nothing in this folder. This folder also uses other people's files, which are described in their own READMEs: C's policy_engine.py (which uses B's aggregator.py), E's cisco_driver folder and A's merged driver (merged_driver_adapter.py). These folders must sit next to this one.
+Not working or for development: nothing in this folder. This folder also uses other people's files, which are described in their own READMEs: C's policy_engine.py (which uses B's aggregator.py), the merged Cisco driver folder person_A_and_E_cisco_driver_merged (E's driver and A's merged driver, including merged_driver_adapter.py). These folders must sit next to this one.
 
 ## Security notes
 

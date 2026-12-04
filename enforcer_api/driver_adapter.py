@@ -1,8 +1,8 @@
 import sys
 from pathlib import Path
 
-# E's driver lives in <repo>/cisco_driver/com732_build/cisco_driver
-DRIVER_FOLDER = Path(__file__).resolve().parents[1] / "cisco_driver" / "com732_build"
+# E's driver lives in <repo>/person_A_and_E_cisco_driver_merged/cisco_driver
+DRIVER_FOLDER = Path(__file__).resolve().parents[1] / "person_A_and_E_cisco_driver_merged"
 
 
 def load_driver():
