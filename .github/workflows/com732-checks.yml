@@ -24,12 +24,12 @@ jobs:
       - name: Run integration and functionality tests
         run: |
           export COVERAGE_FILE="$GITHUB_WORKSPACE/.coverage"
-          python -m coverage run --append -m pytest integration/test_end_to_end.py -q
-          python -m coverage run --append -m pytest integration/test_merged_end_to_end.py -q
+          python -m coverage run --append -m pytest Person_A_Contribution/person_A_rofiat_integration/test_end_to_end.py -q
+          python -m coverage run --append -m pytest Person_A_Contribution/person_A_rofiat_integration/test_merged_end_to_end.py -q
           python -m coverage run --append -m pytest enforcer_api -q
           (cd Person_B_Contribution && python -m coverage run --append -m pytest preprocessor -q -o "pythonpath=. preprocessor")
-          (cd cisco_driver_merged && python -m coverage run --append -m pytest tests/test_driver.py -q)
-          (cd cisco_driver/com732_build && python -m coverage run --append -m pytest tests/test_driver.py -q)
+          (cd person_A_and_E_cisco_driver_merged && python -m coverage run --append -m pytest tests/test_driver.py -q)
+          (cd person_A_rofiat_cisco_driver/com732_build && python -m coverage run --append -m pytest tests/test_driver.py -q)
 
       - name: Report coverage
         run: python -m coverage report --omit="*/test_*.py" --fail-under=65

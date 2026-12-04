@@ -18,8 +18,8 @@ Additional contributions include integration testing, troubleshooting driver imp
 
 **Supporting evidence:**
 
-- https://github.com/Rofiat05/Automated-threat-enforcement-system/tree/main/cisco_driver/com732_build
-- [Merged Cisco Driver integration tests](../integration/test_merged_end_to_end.py)
+- [Original Cisco driver](../person_A_rofiat_cisco_driver/com732_build/)
+- [Merged Cisco Driver integration tests](../Person_A_Contribution/person_A_rofiat_integration/test_merged_end_to_end.py)
 - [Integration testing and fixes – Pull Request #23](https://github.com/Rofiat05/Automated-threat-enforcement-system/pull/23)
 
 ## 2. Person E – Enforcement and Rule Lifecycle Management

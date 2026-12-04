@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 API_FOLDER = ROOT / "enforcer_api"
-MERGED_FOLDER = ROOT / "cisco_driver_merged"
+MERGED_FOLDER = ROOT / "person_A_and_E_cisco_driver_merged"
 
 if str(API_FOLDER) not in sys.path:
     sys.path.insert(0, str(API_FOLDER))

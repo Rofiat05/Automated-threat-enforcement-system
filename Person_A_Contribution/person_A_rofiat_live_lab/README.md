@@ -40,6 +40,6 @@ The live integration extends the shared implementation without replacing the ori
 ## Supporting Files
 
 - [Live integration script](./run.py)
-- [Original Cisco Driver](../cisco_driver/)
-- [Merged Cisco Driver](../cisco_driver_merged/)
-- [Integration tests](../integration/)
+- [Original Cisco Driver](../../person_A_rofiat_cisco_driver/)
+- [Merged Cisco Driver](../../person_A_and_E_cisco_driver_merged/)
+- [Integration tests](../person_A_rofiat_integration/)
