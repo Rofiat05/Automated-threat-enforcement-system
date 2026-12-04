@@ -16,8 +16,8 @@ This folder contains integration tests developed to verify communication between
 
 | File | Purpose |
 |---|---|
-| https://github.com/Rofiat05/Automated-threat-enforcement-system/blob/main/integration/test_end_to_end.py | Original offline integration testing using simulated network enforcement. |
-| https://github.com/Rofiat05/Automated-threat-enforcement-system/blob/main/integration/test_merged_end_to_end.py | Integration testing of the API, policy engine and merged Cisco Driver. |
+| [Original end-to-end test](./test_end_to_end.py) | Original offline integration testing using simulated network enforcement. |
+| [Merged integration tests](./test_merged_end_to_end.py) | Integration testing of the API, policy engine and merged Cisco Driver. |
 
 ## Testing Results
 

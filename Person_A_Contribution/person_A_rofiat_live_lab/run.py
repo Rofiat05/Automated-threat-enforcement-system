@@ -12,8 +12,8 @@ from getpass import getpass
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parents[1]
-for folder in ("enforcer_api", "Person_B_Contribution", "cisco_driver_merged"):
+ROOT = Path(__file__).resolve().parents[2]
+for folder in ("enforcer_api", "Person_B_Contribution", "person_A_and_E_cisco_driver_merged"):
     sys.path.insert(0, str(ROOT / folder))
 
 import httpx

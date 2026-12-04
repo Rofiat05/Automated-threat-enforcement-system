@@ -6,11 +6,11 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 sys.path.insert(0, str(ROOT / "Person_B_Contribution"))
 sys.path.insert(0, str(ROOT / "enforcer_api"))
-sys.path.insert(0, str(ROOT / "cisco_driver" / "com732_build"))
+sys.path.insert(0, str(ROOT / "person_A_rofiat_cisco_driver" / "com732_build"))
 
 from preprocessor.main import run_preprocessor
 from gatekeeper import handle_alert
