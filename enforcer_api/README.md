@@ -289,13 +289,9 @@ other programs use the file, so you can see what breaks if it changes. Test file
 | decision_stub.py | D | Stand-in for the Policy maker | Superseded by C's policy_engine.py; kept as a fallback and for its tests | Tests only | Not used by the running service |
 | demo_send.py | D | Demo script: the good alert and each refused case | Working, run by hand | Nothing | None known |
 | load_burst.py | D | Load test (250 requests) | Working, run by hand | Nothing | Run with ENFORCE_MODE=off, or each alert waits for the device |
-| policy_engine.py | C | The block or ignore rules (decide) | Working (C's file, unchanged) | api.py, threshold_check.py | Its demo section at the bottom only runs by hand; needs B's aggregator.py |
-| merged_driver_adapter.py | A | Adapter for A's merged driver (merged mode) | Working (A's file, in cisco_driver_merged) | api.py | A's merged Cisco CLI is reported to fail at start-up: config.py has no Settings class (A and E) |
-| test_*.py (19 files) | D and C | The automatic tests | Working | pytest | None known |
+| test_*.py (19 files) | D | The automatic tests | Working | pytest | None known |
 
-Not working or for development: nothing in the submitted enforcer_api folder. In merged mode the service
-also imports E's cisco_driver and A's merged driver, which must sit next to this folder. The known
-fault in the merged Cisco CLI is in their code, not in the files listed above.
+Not working or for development: nothing in this folder. This folder also uses other people's files, which are described in their own READMEs: C's policy_engine.py (which uses B's aggregator.py), E's cisco_driver folder and A's merged driver (merged_driver_adapter.py). These folders must sit next to this one.
 
 ## Security notes
 
