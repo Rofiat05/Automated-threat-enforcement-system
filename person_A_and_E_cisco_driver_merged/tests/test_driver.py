@@ -1,3 +1,5 @@
+# Use a fake device to verify block creation, duplicate handling, request validation, and expiry.
+
 import tempfile
 import unittest
 from pathlib import Path

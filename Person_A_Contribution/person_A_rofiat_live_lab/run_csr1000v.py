@@ -1,4 +1,8 @@
-﻿"""Private IOS XE lab demo. Run from any directory inside the group checkout."""
+﻿# Run the COM732 live demo on the CSR1000v using its RESTCONF ACL format.
+# Check verifies HTTPS and reads the router hostname.
+# Demo verifies temporary rule creation, duplicate rejection, and automatic expiry.
+
+"""Private IOS XE lab demo. Run from any directory inside the group checkout."""
 import argparse
 import hashlib
 import json

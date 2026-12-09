@@ -1,3 +1,5 @@
+# Check RESTCONF reachability by requesting and printing the IOS XE hostname response.
+
 import os
 import ssl
 import base64

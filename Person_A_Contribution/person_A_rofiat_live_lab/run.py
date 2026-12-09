@@ -1,3 +1,6 @@
+# Run the COM732 live IOS XE lab. Check verifies HTTPS and reads the hostname.
+# Demo applies a temporary rule to COM732-LAB, checks duplicate handling, and verifies expiry.
+
 """Private IOS XE lab demo. Run from any directory inside the group checkout."""
 import argparse
 import hashlib

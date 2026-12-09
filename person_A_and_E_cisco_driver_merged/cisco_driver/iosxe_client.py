@@ -1,3 +1,5 @@
+# Read device information from Cisco IOS XE over RESTCONF, including the hostname and ACL data.
+
 import base64
 import json
 import os
