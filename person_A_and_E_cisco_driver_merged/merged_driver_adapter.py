@@ -1,4 +1,6 @@
-﻿import os
+﻿# Pass approved block decisions to the merged Cisco driver and return the outcome to the caller.
+
+import os
 from pathlib import Path
 
 from cisco_driver.driver import CiscoDriver

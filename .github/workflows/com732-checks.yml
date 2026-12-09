@@ -1,3 +1,6 @@
+# COM732 GitHub Actions workflow maintained for the Person A contribution (Rofiat).
+# Runs offline tests, enforces the coverage threshold, and audits code and dependencies.
+
 name: COM732 automated checks
 
 on:

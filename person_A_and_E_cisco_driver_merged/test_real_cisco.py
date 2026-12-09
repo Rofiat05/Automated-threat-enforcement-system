@@ -1,3 +1,5 @@
+# Use the IOS XE client to read and display the hostname as a live connectivity check.
+
 from cisco_driver.iosxe_client import IOSXEClient
 
 try:

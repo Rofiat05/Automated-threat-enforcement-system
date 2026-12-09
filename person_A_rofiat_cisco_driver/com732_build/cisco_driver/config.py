@@ -1,3 +1,5 @@
+# Read the mock device URL and token from the environment and define timeout and TTL defaults.
+
 import os
 
 BASE_URL = os.getenv('CISCO_MOCK_URL', 'http://127.0.0.1:8765')
