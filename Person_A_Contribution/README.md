@@ -4,7 +4,7 @@
 COM732 project manager and integration lead
 Automated Threat Enforcement System
 
-Use this guide to find Person A’s code and project records in the extracted ZIP. The links below point to the files in the submission. For work in a shared component, the contribution column identifies the part to review.
+Use this guide to find Person A’s code and project records in this file. The links below point to the files in the submission. For work in a shared component, the contribution column identifies the part to review.
 
 ## Code and technical work
 
