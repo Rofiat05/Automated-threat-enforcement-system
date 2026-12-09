@@ -232,4 +232,4 @@ Expected deliverables include:
 The Gantt chart below provides an overview of the project schedule, including activities, task allocation, planned start and end dates, and project progress.
 
 Click here to view the Automated Threat Enforcement System Gantt Chart⁠|
-https://github.com/Rofiat05/Automated-threat-enforcement-system/blob/main/Gantt%20Chart%20for%20Group.xlsx
+[https://github.com/Rofiat05/Automated-threat-enforcement-system/blob/main/Gantt%20Chart%20for%20Group.xlsx](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2FRofiat05%2FAutomated-threat-enforcement-system%2Frefs%2Fheads%2Fmain%2FGantt%2520Chart%2520for%2520Group%2520(Person%2520A%2520Rofiat).xlsx&wdOrigin=BROWSELINK)
