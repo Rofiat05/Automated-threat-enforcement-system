@@ -21,7 +21,7 @@ This folder contains integration tests developed to verify communication between
 
 ## Testing Results
 
-The selected combined test suite recorded 171 passing tests following the merged driver integration and compatibility fixes.
+The updated project archive passed 235 selected offline tests and five subtests, including six integration tests in this folder. Both required GitHub Actions checks also passed on PR #39.
 
 These results demonstrate successful testing of the selected components in a simulated environment at the tested repository version.
 
