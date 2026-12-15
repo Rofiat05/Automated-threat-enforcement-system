@@ -88,7 +88,7 @@ Expected deliverables:
 * Initial unit tests.
 * Updated technical documentation.
 
-### Phase 4: System Integration Date: 13–17 November
+### Phase 4: System Integration Date: 13–19 November
 
 Activities:
 
@@ -104,7 +104,7 @@ Expected deliverables:
 * Successful end-to-end demonstration.
 * Integration test evidence.
 
-### Phase 5: Final Testing and Submission Preparation Date: 18–29 November
+### Phase 5: Final Testing and Submission Preparation Date: 20 November – 11 December
 
 Activities:
 
