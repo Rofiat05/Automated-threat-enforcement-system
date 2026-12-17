@@ -1,4 +1,4 @@
-Merged Cisco Driver – Person A and Person E Contributions
+**Merged Cisco Driver – Person A and Person E Contributions**
 
 Module: COM732 – Computer Fundamentals and Problem Solving
 
